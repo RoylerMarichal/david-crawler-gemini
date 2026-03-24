@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DAVID Settings</title>
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --card-bg: #111;
+      --accent: #a855f7;
+      --accent-gradient: linear-gradient(to bottom right, #a855f7, #2563eb);
+      --text: #fff;
+      --text-muted: #71717a;
+      --border: rgba(255, 255, 255, 0.1);
+      --input-bg: #1a1a1a;
+    }
+    body {
+      width: 100%;
+      min-height: 100vh;
+      margin: 0;
+      padding: 40px 20px;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      display: flex;
+      justify-content: center;
+      box-sizing: border-box;
+    }
+    .settings-container {
+      width: 100%;
+      max-width: 500px;
+    }
+    .header {
+      margin-bottom: 32px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .logo-container {
+      width: 40px;
+      height: 40px;
+      background: var(--accent-gradient);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(168, 85, 247, 0.3);
+    }
+    .logo-container svg {
+      width: 22px;
+      height: 22px;
+      fill: #fff;
+    }
+    .logo-text {
+      font-weight: 800;
+      font-size: 24px;
+      letter-spacing: -0.5px;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+    h1 {
+      font-size: 20px;
+      margin: 0 0 24px 0;
+      color: #fff;
+    }
+    .form-group {
+      margin-bottom: 24px;
+    }
+    label {
+      display: block;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+    input, select {
+      width: 100%;
+      padding: 12px 16px;
+      background: var(--input-bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      color: #fff;
+      font-size: 14px;
+      box-sizing: border-box;
+      transition: border-color 0.2s;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--accent);
+    }
+    .hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+    .save-btn {
+      width: 100%;
+      padding: 14px;
+      background: #fff;
+      color: #000;
+      border: none;
+      border-radius: 12px;
+      font-weight: 700;
+      font-size: 15px;
+      cursor: pointer;
+      transition: all 0.2s;
+      margin-top: 8px;
+    }
+    .save-btn:hover {
+      background: #e4e4e7;
+      transform: translateY(-1px);
+    }
+    .save-btn:active {
+      transform: translateY(0);
+    }
+    .status {
+      margin-top: 16px;
+      text-align: center;
+      font-size: 14px;
+      height: 20px;
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+    .status.show {
+      opacity: 1;
+    }
+    .status.success {
+      color: #10b981;
+    }
+  </style>
+</head>
+<body>
+  <div class="settings-container">
+    <div class="header">
+      <div class="logo-container">
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 2L3 7v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V7l-9-5zm0 18c-3.75-1-7-4.73-7-9V8.27l7-3.89 7 3.89V11c0 4.27-3.25 8-7 9z"/>
+        </svg>
+      </div>
+      <div class="logo-text">DAVID CONFIG</div>
+    </div>
+
+    <div class="card">
+      <h1>Model Configuration</h1>
+      
+      <div class="form-group">
+        <label for="api-key">OpenAI API Key</label>
+        <input type="password" id="api-key" placeholder="sk-...">
+        <div class="hint">Stored locally in your browser sync storage.</div>
+      </div>
+
+      <div class="form-group">
+        <label for="model">AI Model</label>
+        <select id="model">
+          <option value="gpt-4o">gpt-4o (Recommended)</option>
+          <option value="gpt-4o-mini">gpt-4o-mini (Faster)</option>
+          <option value="gpt-4-turbo">gpt-4-turbo</option>
+          <option value="gpt-3.5-turbo">gpt-3.5-turbo</option>
+        </select>
+        <div class="hint">Higher models provide better reasoning but are slower.</div>
+      </div>
+
+      <button id="save" class="save-btn">Save Configuration</button>
+      
+      <div id="status" class="status">Settings saved successfully!</div>
+    </div>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>
