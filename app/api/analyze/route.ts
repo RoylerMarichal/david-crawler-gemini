@@ -6,22 +6,26 @@ import { z } from "zod";
 
 export async function POST(req: Request) {
   try {
-    const { url } = await req.json();
+    const body = await req.json();
+    const { url } = body;
+    let { title, text: visibleText, links } = body;
 
     if (!url) return NextResponse.json({ error: "URL is required" }, { status: 400 });
 
-    // Step 1: Intelligent Crawling (Simulation of multi-page extraction)
-    // We fetch the main page and extracts links.
-    const response = await fetch(url.startsWith("http") ? url : `https://${url}`);
-    const html = await response.text();
-    const $ = cheerio.load(html);
+    if (!title || !visibleText) {
+      // Step 1: Intelligent Crawling (Simulation of multi-page extraction)
+      // We fetch the main page and extracts links.
+      const response = await fetch(url.startsWith("http") ? url : `https://${url}`);
+      const html = await response.text();
+      const $ = cheerio.load(html);
 
-    const title = $("title").text();
-    const visibleText = $("body").text().slice(0, 3000); // Limit context
-    const links = $("a").map((i, el) => $(el).attr("href")).get();
+      title = title || $("title").text();
+      visibleText = visibleText || $("body").text().slice(0, 3500); // Limit context
+      links = links || $("a").map((i, el) => $(el).attr("href")).get();
+    }
     
     // Classify links (keywords)
-    const criticalLinks = links.filter(l => 
+    const criticalLinks = (links || []).filter((l: string) => 
         l?.includes("policy") || l?.includes("shipping") || l?.includes("refund") || 
         l?.includes("terms") || l?.includes("contact") || l?.includes("about")
     ).slice(0, 5);
@@ -68,9 +72,23 @@ export async function POST(req: Request) {
       Discovered Critical Links: ${criticalLinks.join(", ")}`,
     });
 
-    return NextResponse.json(object);
+    const resp = NextResponse.json(object);
+    resp.headers.set("Access-Control-Allow-Origin", "*");
+    resp.headers.set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+    resp.headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
+    return resp;
   } catch (error: any) {
     console.error("Risk Analysis Error:", error);
-    return NextResponse.json({ error: "Analysis failed" }, { status: 500 });
+    const errResp = NextResponse.json({ error: "Analysis failed" }, { status: 500 });
+    errResp.headers.set("Access-Control-Allow-Origin", "*");
+    return errResp;
   }
+}
+
+export async function OPTIONS() {
+  const resp = new NextResponse(null, { status: 204 });
+  resp.headers.set("Access-Control-Allow-Origin", "*");
+  resp.headers.set("Access-Control-Allow-Methods", "GET, POST, PUT, DELETE, OPTIONS");
+  resp.headers.set("Access-Control-Allow-Headers", "Content-Type, Authorization");
+  return resp;
 }
